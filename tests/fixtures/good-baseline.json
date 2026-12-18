@@ -1,0 +1,956 @@
+{
+  "schema": "pickable.run/1",
+  "target": "http://localhost:8765",
+  "mode": "local",
+  "engine_version": "pickable-0.10+cli.0.1.0",
+  "started_at": "2026-12-18T00:28:21+00:00",
+  "finished_at": "2026-12-18T00:28:21+00:00",
+  "coverage": {
+    "checks_total": 31,
+    "checks_measured": 28,
+    "ratio": 0.903
+  },
+  "summary": {
+    "PASS": 11,
+    "FAIL": 4,
+    "WARNING": 0,
+    "UNKNOWN": 2,
+    "NA": 13,
+    "UNMEASURED": 1,
+    "ERROR": 0,
+    "blocking": 0
+  },
+  "exit_code": 0,
+  "findings": [
+    {
+      "rule_id": "PCK-DISC-001",
+      "rule_version": "pickable-0.10",
+      "title": "XML sitemap",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "A valid sitemaps.org <urlset> or <sitemapindex> at a robots.txt Sitemap: URL or /sitemap.xml.",
+      "observed": "HTTP 200 at /sitemap.xml (default path); Valid <urlset> with 1 <loc> URL(s).",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/sitemap.xml",
+          "status": 200,
+          "headers": {
+            "content-type": "application/xml"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Valid <urlset> with 1 <loc> URL(s).",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i -H 'Accept: application/xml, text/xml;q=0.9, */*;q=0.5' http://localhost:8765/sitemap.xml",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-001",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-DISC-002",
+      "rule_version": "pickable-0.10",
+      "title": "AI crawler access in robots.txt",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "high",
+      "expected": "robots.txt does not block AI search crawlers from the sampled public pages.",
+      "observed": "HTTP 200. Checked 2 page paths. Restricted crawlers: 0. AI user agents named: none.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/robots.txt",
+          "status": 200,
+          "headers": {},
+          "body_excerpt": "User-agent: * Allow: / Sitemap: /sitemap.xml",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "robots.txt has no AI crawler rules; checked search crawlers are allowed by default on sampled pages.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/robots.txt",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-002",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-DISC-003",
+      "rule_version": "pickable-0.10",
+      "title": "HTTP Link header for agent discovery",
+      "status": "FAIL",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "The home page response carries an RFC 8288 Link header with an agent-discovery relation.",
+      "observed": "HTTP 200 on /; no Link header.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No Link header on the home page response. Next: Optional: send Link: </.well-known/api-catalog>; rel=\"api-catalog\" (or service-desc/service-doc).",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-003",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-DISC-004",
+      "rule_version": "pickable-0.10",
+      "title": "DNS-AID agent records",
+      "status": "UNMEASURED",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "An _index._agents.<domain> SVCB or TXT record, when the site publishes agent services via DNS.",
+      "observed": "not measured in local mode",
+      "evidence": [],
+      "reproduce": "",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-004",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-DISC-005",
+      "rule_version": "pickable-0.10",
+      "title": "Agent resource discovery catalog",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A valid ARD catalog when one is published.",
+      "observed": "HTTP 404 at /.well-known/ard.json, /.well-known/ai-catalog.json.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/ard.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No ARD catalog published.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/ard.json",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-005",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-DISC-006",
+      "rule_version": "pickable-0.10",
+      "title": "Home page answers agent requests",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "The home page does not refuse AI agent user agents (no 403/401 or challenge page for them).",
+      "observed": "The homepage answered an automated client with HTTP 200 and no challenge.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "The homepage answered an automated client with HTTP 200 and no challenge.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-006",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-DISC-007",
+      "rule_version": "pickable-0.10",
+      "title": "No noindex directives",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "Neither a robots meta tag nor an X-Robots-Tag header marks the home page noindex.",
+      "observed": "No noindex/none directive for robots or AI agents on the homepage (meta tags and X-Robots-Tag).",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No noindex/none directive for robots or AI agents on the homepage (meta tags and X-Robots-Tag).",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-disc-007",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-001",
+      "rule_version": "pickable-0.10",
+      "title": "llms.txt",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "/llms.txt (or an announced path) serves a Markdown/plain-text index, not HTML.",
+      "observed": "/llms.txt: No llms.txt at root and none announced; it is optional.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/llms.txt",
+          "status": 404,
+          "headers": {
+            "content-type": "text/html;charset=utf-8"
+          },
+          "body_excerpt": "<!DOCTYPE HTML> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error response</title> </head> <body> <h1>Error response</h1> <p>Error code: 404</p> <p>Message: File not found.</p> <p>Error code",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "llms.txt discovery (root or announced sub-path).",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/llms.txt",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-001",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-002",
+      "rule_version": "pickable-0.10",
+      "title": "Markdown content negotiation",
+      "status": "FAIL",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "GET / with Accept: text/markdown returns text/markdown with Vary: Accept.",
+      "observed": "HTTP 200; content_type=text/html; vary=missing",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "<!doctype html> <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Acme Scheduling</title> <meta name=\"description\" content=\"Acme books appointments for clinics.\"> <meta property=\"og:title\" content=\"A",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Homepage does not serve Markdown for Accept: text/markdown. Next: Support Accept: text/markdown with Content-Type: text/markdown and Vary: Accept.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i -H 'Accept: text/markdown' http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-002",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-003",
+      "rule_version": "pickable-0.10",
+      "title": "Readable initial HTML",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "high",
+      "expected": "The initial HTML has a title and substantive text without running JavaScript.",
+      "observed": "HTTP 200. Title: True. Main landmark: True. Static text letters: 199.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Homepage provides a title and substantive static text.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-003",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-004",
+      "rule_version": "pickable-0.10",
+      "title": "Structured metadata",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "JSON-LD (Schema.org) or OpenGraph metadata on the home page.",
+      "observed": "json_ld=True; opengraph=False",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Structured metadata published on homepage.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-004",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-005",
+      "rule_version": "pickable-0.10",
+      "title": "Content-Signal policy",
+      "status": "FAIL",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "robots.txt declares a Content-Signal AI-use policy.",
+      "observed": "HTTP 200; robots.txt retrieved but no Content-Signal directive found.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/robots.txt",
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body_excerpt": "User-agent: * Allow: / Sitemap: /sitemap.xml",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "robots.txt retrieved but no Content-Signal directive found. Next: Declare a Content-Signal policy in robots.txt if the publisher wants crawlers to see it. train=no is valid; never force train=yes.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/robots.txt",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-005",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-006",
+      "rule_version": "pickable-0.10",
+      "title": "Missing pages return 404",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A path that does not exist answers 404/410, not 200 with an HTML page (soft 404).",
+      "observed": "A path that cannot exist answered HTTP 404.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/pickable-agent-404-check-2761ba25332f",
+          "status": 404,
+          "headers": {
+            "content-type": "text/html;charset=utf-8"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "A path that cannot exist answered HTTP 404.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/pickable-agent-404-check-2761ba25332f",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-006",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-007",
+      "rule_version": "pickable-0.10",
+      "title": "llms.txt links resolve",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "The links listed in /llms.txt resolve, when llms.txt is published.",
+      "observed": "No valid llms.txt was found, so there are no links to sample.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": null,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Not applicable without an llms.txt.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-007",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-CONT-008",
+      "rule_version": "pickable-0.10",
+      "title": "Markdown alternate link",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "The home page announces a Markdown version with <link rel=\"alternate\" type=\"text/markdown\">.",
+      "observed": "No Markdown alternate (link tag or Link header) on the homepage.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Optional; not adopted.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-cont-008",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AUTH-001",
+      "rule_version": "pickable-0.10",
+      "title": "OAuth authorization server metadata",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "If an authorization server exists, valid RFC 8414 / OIDC metadata at the well-known path.",
+      "observed": "Both well-known OAuth metadata paths 404/unreachable (last=404).",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/oauth-authorization-server",
+          "status": null,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No OAuth/OIDC authorization server advertised at standard metadata paths. Next: None unless the product actually operates an authorization server.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/oauth-authorization-server",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-auth-001",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AUTH-002",
+      "rule_version": "pickable-0.10",
+      "title": "OAuth protected resource metadata",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "If the resource is protected, valid RFC 9728 metadata at /.well-known/oauth-protected-resource.",
+      "observed": "HTTP 404 at oauth-protected-resource metadata path.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/oauth-protected-resource",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No OAuth-protected resource metadata advertised. Next: Only publish RFC 9728 metadata for genuinely OAuth-protected APIs/MCP resources.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/oauth-protected-resource",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-auth-002",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AUTH-003",
+      "rule_version": "pickable-0.10",
+      "title": "auth.md for agent registration",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A readable auth.md describing how agents authenticate, when one is published.",
+      "observed": "HTTP 404 at /auth.md.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/auth.md",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No agent registration document advertised. Next: Only add auth.md when an approved agent registration/claim flow exists.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/auth.md",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-auth-003",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AUTH-004",
+      "rule_version": "pickable-0.10",
+      "title": "Web Bot Auth key directory",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A valid HTTP message signatures key directory, when one is published.",
+      "observed": "HTTP 404 at /.well-known/http-message-signatures-directory.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/http-message-signatures-directory",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No Web Bot Auth key directory published.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/http-message-signatures-directory",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-auth-004",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-API-001",
+      "rule_version": "pickable-0.10",
+      "title": "Developer docs / OpenAPI",
+      "status": "UNKNOWN",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "Linked developer documentation or an OpenAPI document is readable.",
+      "observed": "HTTP 404 at http://localhost:8765/openapi.json. No verified documentation from the public paths checked.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 404,
+          "headers": {
+            "content-type": "text/html;charset=utf-8"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Documentation could not be verified.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-api-001",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-API-002",
+      "rule_version": "pickable-0.10",
+      "title": "API catalog (RFC 9727)",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A valid linkset at /.well-known/api-catalog, when one is published.",
+      "observed": "HTTP 404 at /.well-known/api-catalog.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/api-catalog",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No API catalog published.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/api-catalog",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-api-002",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-API-003",
+      "rule_version": "pickable-0.10",
+      "title": "Agent Skills index",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A valid Agent Skills discovery index, when one is published.",
+      "observed": "HTTP 404 at /.well-known/agent-skills/index.json, /.well-known/skills/index.json.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/agent-skills/index.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No Agent Skills index published.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/agent-skills/index.json",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-api-003",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-API-004",
+      "rule_version": "pickable-0.10",
+      "title": "A2A agent card",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A valid A2A agent card at /.well-known/agent-card.json, when one is published.",
+      "observed": "HTTP 404 at /.well-known/agent-card.json.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/agent-card.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No A2A agent card published.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/agent-card.json",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-api-004",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-API-005",
+      "rule_version": "pickable-0.10",
+      "title": "WebMCP declarations",
+      "status": "UNKNOWN",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "WebMCP tool declarations on the home page are well-formed, when present.",
+      "observed": "No static form[toolname] marker; absence is not proof. Tools registered at runtime via JavaScript cannot be measured by a static probe; only form[toolname] is checked.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "WebMCP static marker measurement.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-api-005",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-API-006",
+      "rule_version": "pickable-0.10",
+      "title": "Poppy personal agent protocol document",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "A valid /.well-known/poppy.json for this host, when one is published.",
+      "observed": "HTTP 404 at /.well-known/poppy.json.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/poppy.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "No Poppy document published.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/poppy.json",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-api-006",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AX-001",
+      "rule_version": "pickable-0.10",
+      "title": "Document structure",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "Landmarks, a page language and a heading outline an agent can follow.",
+      "observed": "Static document structure signals found.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Static document structure signals found.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-ax-001",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AX-002",
+      "rule_version": "pickable-0.10",
+      "title": "Native interactive controls",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "Clickable elements are native buttons/links or carry a role and keyboard access.",
+      "observed": "Non-native clickable containers missing interactive semantics or a non-negative tabindex: 0.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Non-native clickable containers missing interactive semantics or a non-negative tabindex: 0.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-ax-002",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AX-003",
+      "rule_version": "pickable-0.10",
+      "title": "Accessible names",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "Buttons, links and images have accessible names.",
+      "observed": "Buttons, links and non-decorative images checked: 1. Unnamed: 0.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Buttons, links and non-decorative images checked: 1. Unnamed: 0.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-ax-003",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AX-004",
+      "rule_version": "pickable-0.10",
+      "title": "Form labels",
+      "status": "NA",
+      "finding_class": "deterministic",
+      "severity": "medium",
+      "expected": "Form fields have programmatic labels.",
+      "observed": "Visible form controls checked: 0. Unlabeled: 0.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Visible form controls checked: 0. Unlabeled: 0.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-ax-004",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-AX-005",
+      "rule_version": "pickable-0.10",
+      "title": "No hidden agent instructions",
+      "status": "PASS",
+      "finding_class": "deterministic",
+      "severity": "high",
+      "expected": "No hidden text in the page that instructs agents (prompt injection).",
+      "observed": "Hidden text groups or comments with prompt-injection indicators: 0.",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/",
+          "status": 200,
+          "headers": {
+            "content-type": "text/html"
+          },
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "Hidden text groups or comments with prompt-injection indicators: 0.",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-ax-005",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    },
+    {
+      "rule_id": "PCK-MCPCARD-001",
+      "rule_version": "pickable-0.10",
+      "title": "MCP server card discovery",
+      "status": "FAIL",
+      "finding_class": "deterministic",
+      "severity": "low",
+      "expected": "An MCP server card (SEP-2127 catalog entry, <endpoint>/server-card, or legacy well-known path) with $schema, name, version and description.",
+      "observed": "No server card at the 5 URLs checked (404 or HTML).",
+      "evidence": [
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/ard.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "",
+          "request_body": ""
+        },
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/ai-catalog.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "",
+          "request_body": ""
+        },
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/mcp/server-card",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "",
+          "request_body": ""
+        },
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/mcp/server-card.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "",
+          "request_body": ""
+        },
+        {
+          "method": "GET",
+          "url": "http://localhost:8765/.well-known/mcp.json",
+          "status": 404,
+          "headers": {},
+          "body_excerpt": "",
+          "body_sha256": null,
+          "body_bytes": null,
+          "note": "",
+          "request_body": ""
+        }
+      ],
+      "reproduce": "curl -sS -i http://localhost:8765/.well-known/ard.json",
+      "runs": [],
+      "docs_url": "docs/CLI.md#pck-mcpcard-001",
+      "schema": "pickable.finding/1",
+      "blocking": false
+    }
+  ]
+}

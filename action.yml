@@ -1,0 +1,91 @@
+name: 'Pickable Agent Readiness Gate'
+description: 'Fail a pull request when it makes your site or MCP server harder for AI agents to discover, read and use. Deterministic checks, no API key.'
+author: 'Pickable'
+branding:
+  icon: 'shield'
+  color: 'green'
+
+inputs:
+  url:
+    description: 'Site origin to check, e.g. https://deploy-preview-12.example.com, or a server started earlier in the job such as http://localhost:3000.'
+    required: false
+    default: ''
+  mcp-url:
+    description: 'MCP endpoint to check (initialize, tools/list, tool schemas, auth discovery). No tools/call is sent. Works with or without url.'
+    required: false
+    default: ''
+  baseline:
+    description: 'Path in your checkout to a baseline from `pickable test --save-baseline`. With it, only a blocking finding that is new compared with the baseline fails.'
+    required: false
+    default: ''
+  fail-on:
+    description: '"blocking" (default): fail the step on a blocking finding (with a baseline: a new one) or when less than half of the checks could be measured. "never": report only.'
+    required: false
+    default: 'blocking'
+  timeout:
+    description: 'Per-request timeout in seconds (1-120).'
+    required: false
+    default: '10'
+  github-token:
+    description: 'Token for the PR comment (needs pull-requests: write) and the check run (needs checks: write), e.g. secrets.GITHUB_TOKEN. Without it only the job summary is written.'
+    required: false
+    default: ''
+  comment:
+    description: 'Post or update one sticky PR comment with the report (true/false). Needs github-token.'
+    required: false
+    default: 'true'
+  check-run:
+    description: 'Create a "Pickable / Agent readiness" check run that branch protection can require (true/false). Needs github-token.'
+    required: false
+    default: 'false'
+
+outputs:
+  exit-code:
+    description: '0 pass, 1 blocking (new) finding, 2 not enough measured (never a pass).'
+    value: ${{ steps.gate.outputs.exit-code }}
+  conclusion:
+    description: 'success, failure or neutral.'
+    value: ${{ steps.gate.outputs.conclusion }}
+  run-json:
+    description: 'Path of the pickable.run/1 JSON on the runner. Commit it as .pickable/baseline.json to start a baseline.'
+    value: ${{ steps.gate.outputs.run-json }}
+  report:
+    description: 'Path of the Markdown report on the runner.'
+    value: ${{ steps.gate.outputs.report }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: '3.12'
+
+    - name: Run Pickable gate
+      id: gate
+      shell: bash
+      env:
+        # Inputs go through the environment, never into the script text, so they cannot inject commands.
+        PICKABLE_ACTION_PATH: ${{ github.action_path }}
+        PICKABLE_URL: ${{ inputs.url }}
+        PICKABLE_MCP_URL: ${{ inputs.mcp-url }}
+        PICKABLE_BASELINE: ${{ inputs.baseline }}
+        PICKABLE_FAIL_ON: ${{ inputs.fail-on }}
+        PICKABLE_TIMEOUT: ${{ inputs.timeout }}
+        PICKABLE_COMMENT: ${{ inputs.comment }}
+        PICKABLE_CHECK_RUN: ${{ inputs.check-run }}
+        PICKABLE_GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set -uo pipefail
+        args=(--timeout "$PICKABLE_TIMEOUT")
+        [ -n "$PICKABLE_URL" ] && args+=(--url "$PICKABLE_URL")
+        [ -n "$PICKABLE_MCP_URL" ] && args+=(--mcp "$PICKABLE_MCP_URL")
+        [ -n "$PICKABLE_BASELINE" ] && args+=(--baseline "$PICKABLE_BASELINE")
+        case "$PICKABLE_FAIL_ON" in
+          blocking) ;;
+          never) args+=(--no-fail) ;;
+          *) echo "::error::fail-on must be blocking or never"; exit 64 ;;
+        esac
+        [ "$PICKABLE_COMMENT" = "true" ] && [ -n "$PICKABLE_GITHUB_TOKEN" ] && args+=(--comment)
+        [ "$PICKABLE_CHECK_RUN" = "true" ] && [ -n "$PICKABLE_GITHUB_TOKEN" ] && args+=(--check-run)
+        python3 -I "$PICKABLE_ACTION_PATH/gate.py" "${args[@]}"

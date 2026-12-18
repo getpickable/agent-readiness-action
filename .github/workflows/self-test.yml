@@ -1,0 +1,110 @@
+name: Self-test
+
+# Proves the action end to end on real runners: a good site passes, a pull request that turns the page into an
+# empty JavaScript shell fails, a known failure in the baseline passes, and the same failure against a clean
+# baseline fails. The fixture sites are served from this repository on localhost.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover tests -v
+
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: good site passes
+            site: good
+            baseline: ''
+            expect-outcome: success
+            expect-exit: '0'
+          - name: empty JavaScript shell fails
+            site: js-shell
+            baseline: ''
+            expect-outcome: failure
+            expect-exit: '1'
+          - name: known failure in baseline passes
+            site: js-shell
+            baseline: tests/fixtures/js-shell-baseline.json
+            expect-outcome: success
+            expect-exit: '0'
+          - name: new failure against clean baseline fails
+            site: js-shell
+            baseline: tests/fixtures/good-baseline.json
+            expect-outcome: failure
+            expect-exit: '1'
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Serve fixture site
+        env:
+          SITE: ${{ matrix.site }}
+        run: |
+          # The baselines were recorded with the good site on 8765 and the shell on 8766.
+          port=8765; [ "$SITE" = "js-shell" ] && port=8766
+          (cd "tests/fixtures/$SITE" && python3 -m http.server "$port" >/dev/null 2>&1 &)
+          for i in $(seq 1 20); do curl -fsS "http://localhost:$port/" >/dev/null && break; sleep 0.5; done
+          echo "SITE_URL=http://localhost:$port" >> "$GITHUB_ENV"
+      - name: Pickable gate
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          url: ${{ env.SITE_URL }}
+          baseline: ${{ matrix.baseline }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          comment: 'false'
+          check-run: ${{ matrix.site == 'good' && matrix.baseline == '' }}
+      - name: Check the result
+        env:
+          OUTCOME: ${{ steps.gate.outcome }}
+          EXIT: ${{ steps.gate.outputs.exit-code }}
+          WANT_OUTCOME: ${{ matrix.expect-outcome }}
+          WANT_EXIT: ${{ matrix.expect-exit }}
+        run: |
+          echo "outcome=$OUTCOME exit-code=$EXIT (want $WANT_OUTCOME / $WANT_EXIT)"
+          [ "$OUTCOME" = "$WANT_OUTCOME" ] && [ "$EXIT" = "$WANT_EXIT" ]
+
+  public-site:
+    name: public site (pickable.yunusardaguney.com)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pickable gate
+        id: gate
+        uses: ./
+        with:
+          url: https://pickable.yunusardaguney.com
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          check-run: 'true'
+      - name: Show the result
+        env:
+          CONCLUSION: ${{ steps.gate.outputs.conclusion }}
+        run: echo "conclusion=$CONCLUSION"
