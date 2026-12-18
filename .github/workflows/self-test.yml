@@ -77,7 +77,8 @@ jobs:
           url: ${{ env.SITE_URL }}
           baseline: ${{ matrix.baseline }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          comment: 'false'
+          # The "new failure" case posts the sticky PR comment, so a pull request here shows what a customer sees.
+          comment: ${{ matrix.baseline == 'tests/fixtures/good-baseline.json' }}
           check-run: ${{ matrix.site == 'good' && matrix.baseline == '' }}
       - name: Check the result
         env:
