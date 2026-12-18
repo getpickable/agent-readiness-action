@@ -170,7 +170,7 @@ agent-readiness:
     paths: [pickable-run.json]
 ```
 
-Any shell:
+Any shell (the CLI is also on PyPI: `uvx pickable test --url ...` or `pipx run pickable test --url ...`):
 
 ```
 curl -fsSLO https://pickable.yunusardaguney.com/cli/pickable.pyz
@@ -184,7 +184,7 @@ the same Markdown report and skips the GitHub steps when their environment varia
 ## Versions
 
 `v1` follows the latest `v1.x.y` release. Pin a full commit SHA if you want a fixed CLI and rule set. The
-vendored CLI version is `pickable --version` inside `vendor/pickable.pyz` (today 0.1.0, rules `pickable-0.10`).
+vendored CLI version is `pickable --version` inside `vendor/pickable.pyz` (today 0.1.1, rules `pickable-0.10`).
 
 ## License
 
