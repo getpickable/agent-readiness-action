@@ -1,0 +1,24 @@
+# Copy to .github/workflows/agent-readiness.yml. Builds the pull request and checks it on localhost.
+name: Agent readiness
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  pickable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run build
+      - run: npm run start > server.log 2>&1 &
+      - run: npx --yes wait-on --timeout 60000 http://localhost:3000
+      - uses: getpickable/agent-readiness-action@v1
+        with:
+          url: http://localhost:3000
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          check-run: true
