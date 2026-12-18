@@ -1,0 +1,22 @@
+# Copy to .github/workflows/agent-readiness.yml and set the preview URL pattern of your host.
+name: Agent readiness
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # PR comment
+  checks: write        # check run
+
+jobs:
+  pickable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # only needed for the baseline file
+      - uses: getpickable/agent-readiness-action@v1
+        with:
+          url: https://deploy-preview-${{ github.event.pull_request.number }}.example.com
+          baseline: .pickable/baseline.json   # optional; remove until you commit one
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          check-run: true

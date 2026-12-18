@@ -181,6 +181,8 @@ python3 pickable.pyz diff --baseline .pickable/baseline.json --url https://stagi
 `gate.py` from this repository also runs outside GitHub (`python3 gate.py --url ... --baseline ...`): it prints
 the same Markdown report and skips the GitHub steps when their environment variables are missing.
 
+Copy-paste files: [`examples/github-preview.yml`](examples/github-preview.yml), [`examples/github-local-build.yml`](examples/github-local-build.yml), [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml).
+
 ## Versions
 
 `v1` follows the latest `v1.x.y` release. Pin a full commit SHA if you want a fixed CLI and rule set. The

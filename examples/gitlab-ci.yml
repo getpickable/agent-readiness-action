@@ -1,0 +1,20 @@
+# Add to .gitlab-ci.yml. REVIEW_APP_URL is the URL of your review app or staging deployment.
+agent-readiness:
+  image: python:3.12-slim
+  stage: test
+  script:
+    - |
+      python3 - <<'PY'
+      import urllib.request as u
+      for name in ("pickable.pyz", "SHA256SUMS"):
+          req = u.Request("https://pickable.yunusardaguney.com/cli/" + name, headers={"User-Agent": "ci-pickable-gate"})
+          open(name, "wb").write(u.urlopen(req).read())
+      PY
+    - grep ' pickable.pyz$' SHA256SUMS | sha256sum -c -
+    # Exit 0 pass, 1 blocking finding, 2 not enough measured (never a pass).
+    - python3 pickable.pyz test --url "$REVIEW_APP_URL" --out pickable-run.json
+    # With a committed baseline, fail only on new blocking findings instead:
+    # - python3 pickable.pyz diff --baseline .pickable/baseline.json --url "$REVIEW_APP_URL"
+  artifacts:
+    when: always
+    paths: [pickable-run.json]
