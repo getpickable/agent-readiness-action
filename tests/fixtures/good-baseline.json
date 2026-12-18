@@ -2,9 +2,9 @@
   "schema": "pickable.run/1",
   "target": "http://localhost:8765",
   "mode": "local",
-  "engine_version": "pickable-0.10+cli.0.1.0",
-  "started_at": "2026-12-18T00:28:21+00:00",
-  "finished_at": "2026-12-18T00:28:21+00:00",
+  "engine_version": "pickable-0.10+cli.0.1.1",
+  "started_at": "2026-12-18T00:37:34+00:00",
+  "finished_at": "2026-12-18T00:37:34+00:00",
   "coverage": {
     "checks_total": 31,
     "checks_measured": 28,
