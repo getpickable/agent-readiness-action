@@ -1,5 +1,5 @@
 name: 'Pickable Agent Readiness Gate'
-description: 'Fail a pull request when it makes your site or MCP server harder for AI agents to discover, read and use. Deterministic checks, no API key.'
+description: 'Fail a pull request when it makes your site or MCP server harder for AI agents to discover, read and use, or have Pickable re-check your site after each deploy.'
 author: 'Pickable'
 branding:
   icon: 'shield'
@@ -38,6 +38,26 @@ inputs:
     description: 'Create a "Pickable / Agent readiness" check run that branch protection can require (true/false). Needs github-token.'
     required: false
     default: 'false'
+  deploy-check-domain:
+    description: 'Deploy-check mode (instead of url/mcp-url): a site your Pickable workspace tracks and has verified. After a successful deployment, Pickable re-runs its checks on that site, compares them with the previous run, and the step reports what regressed. Use on deployment_status events.'
+    required: false
+    default: ''
+  deploy-check-key:
+    description: 'Deploy-check mode: Pickable workspace agent key (pk_...), from a repository secret.'
+    required: false
+    default: ''
+  deploy-check-environments:
+    description: 'Deploy-check mode: comma-separated deployment environments that start a check; other deployments are skipped.'
+    required: false
+    default: 'production,prod,live'
+  deploy-check-timeout:
+    description: 'Deploy-check mode: seconds to wait for the result. A check still running then is a warning, not a failure.'
+    required: false
+    default: '600'
+  pickable-url:
+    description: 'Deploy-check mode: the Pickable server to call.'
+    required: false
+    default: 'https://pickable.yunusardaguney.com'
 
 outputs:
   exit-code:
@@ -52,6 +72,12 @@ outputs:
   report:
     description: 'Path of the Markdown report on the runner.'
     value: ${{ steps.gate.outputs.report }}
+  verdict:
+    description: 'Deploy-check mode: regressed, warning, ok, baseline or unmeasured (empty when skipped).'
+    value: ${{ steps.deploy.outputs.verdict }}
+  deploy-check-id:
+    description: 'Deploy-check mode: id of the check on the Pickable server.'
+    value: ${{ steps.deploy.outputs.check-id }}
 
 runs:
   using: 'composite'
@@ -63,6 +89,7 @@ runs:
 
     - name: Run Pickable gate
       id: gate
+      if: inputs.deploy-check-domain == ''
       shell: bash
       env:
         # Inputs go through the environment, never into the script text, so they cannot inject commands.
@@ -89,3 +116,32 @@ runs:
         [ "$PICKABLE_COMMENT" = "true" ] && [ -n "$PICKABLE_GITHUB_TOKEN" ] && args+=(--comment)
         [ "$PICKABLE_CHECK_RUN" = "true" ] && [ -n "$PICKABLE_GITHUB_TOKEN" ] && args+=(--check-run)
         python3 -I "$PICKABLE_ACTION_PATH/gate.py" "${args[@]}"
+
+    - name: Run Pickable deploy check
+      id: deploy
+      if: inputs.deploy-check-domain != ''
+      shell: bash
+      env:
+        PICKABLE_ACTION_PATH: ${{ github.action_path }}
+        PICKABLE_DEPLOY_DOMAIN: ${{ inputs.deploy-check-domain }}
+        PICKABLE_DEPLOY_KEY: ${{ inputs.deploy-check-key }}
+        PICKABLE_DEPLOY_ENVIRONMENTS: ${{ inputs.deploy-check-environments }}
+        PICKABLE_DEPLOY_TIMEOUT: ${{ inputs.deploy-check-timeout }}
+        PICKABLE_API_URL: ${{ inputs.pickable-url }}
+        PICKABLE_FAIL_ON: ${{ inputs.fail-on }}
+        PICKABLE_URL: ${{ inputs.url }}
+        PICKABLE_MCP_URL: ${{ inputs.mcp-url }}
+      run: |
+        set -uo pipefail
+        if [ -n "$PICKABLE_URL$PICKABLE_MCP_URL" ]; then
+          echo "::error::Use deploy-check-domain on its own, not with url or mcp-url."
+          exit 64
+        fi
+        args=(--domain "$PICKABLE_DEPLOY_DOMAIN" --environments "$PICKABLE_DEPLOY_ENVIRONMENTS"
+              --timeout "$PICKABLE_DEPLOY_TIMEOUT" --json-out "${RUNNER_TEMP:-/tmp}/pickable-deploy-check.json")
+        case "$PICKABLE_FAIL_ON" in
+          blocking) args+=(--fail-on-regression) ;;
+          never) ;;
+          *) echo "::error::fail-on must be blocking or never"; exit 64 ;;
+        esac
+        python3 -I "$PICKABLE_ACTION_PATH/deploy_check.py" "${args[@]}"

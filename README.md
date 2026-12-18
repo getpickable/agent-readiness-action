@@ -7,8 +7,9 @@ live MCP checks) against a preview deployment or a server you start in the job. 
 summary, can post one sticky PR comment and a check run, and fails the step on a blocking finding. With a
 baseline, it fails only on findings that are **new**, so you can turn it on before everything is fixed.
 
-No API key, no account, and nothing is sent to Pickable. The Pickable CLI is vendored in this repository
-(`vendor/pickable.pyz`) and its SHA-256 is checked before every run.
+In the default gate mode there is no API key, no account, and nothing is sent to Pickable. The Pickable CLI is
+vendored in this repository (`vendor/pickable.pyz`) and its SHA-256 is checked before every run. The optional
+[deploy-check mode](#deploy-check-mode-after-each-deploy) is the only mode that calls the Pickable API.
 
 ## Quickstart
 
@@ -94,6 +95,34 @@ again. A missing or unreadable baseline is reported as not measured, never as a 
 Runs `initialize`, `tools/list`, tool schema and auth discovery checks (rules `PCK-MCP-*`). It sends no
 `tools/call`. `url` and `mcp-url` can be used together.
 
+## Deploy-check mode (after each deploy)
+
+Set `deploy-check-domain` to ask Pickable to re-check a site after each production deploy and compare the result
+with the previous check. This mode needs a Pickable Workspace agent key (`pk_...`) and a site that the Workspace
+tracks and has verified. It does not run the vendored CLI. Pickable fetches only that verified domain, and checks
+are rate-limited per site and per Workspace.
+
+```yaml
+on: deployment_status
+
+jobs:
+  deploy-check:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: getpickable/agent-readiness-action@v1
+        with:
+          deploy-check-domain: example.com
+          deploy-check-key: ${{ secrets.PICKABLE_DEPLOY_KEY }}
+```
+
+On a `deployment_status` event the step skips deploys that did not succeed and environments not listed in
+`deploy-check-environments` (default `production,prod,live`). The job summary lists checks that went from PASS to FAIL or
+WARNING, checks that now pass, and agent task tests that are no longer verified. A check that could not be
+measured is reported as unmeasured, never as a regression. With `fail-on: blocking` the step fails on a regression;
+it does not fail when Pickable takes longer than `deploy-check-timeout`. Deploy-check mode cannot be combined with
+`url` or `mcp-url` in the same step.
+
 ## What fails the check
 
 | Exit code | Conclusion | When |
@@ -122,6 +151,11 @@ they do not predict rankings, AI referrals or revenue.
 | `github-token` | `""` | `secrets.GITHUB_TOKEN`, for the PR comment and the check run. Without it only the job summary is written. |
 | `comment` | `true` | Post or update one sticky PR comment. Needs `github-token` and `pull-requests: write`. |
 | `check-run` | `false` | Create a `Pickable / Agent readiness` check run. Needs `github-token` and `checks: write`. |
+| `deploy-check-domain` | `""` | Deploy-check mode: the verified Workspace site to re-check. Leave empty for gate mode. |
+| `deploy-check-key` | `""` | Workspace agent key for deploy-check mode. Pass it from a secret. |
+| `deploy-check-environments` | `production,prod,live` | Comma-separated deployment environments that trigger a check on `deployment_status`. |
+| `deploy-check-timeout` | `600` | Seconds to wait for the deploy check to finish. |
+| `pickable-url` | `https://pickable.yunusardaguney.com` | Pickable API origin for deploy-check mode. |
 
 ## Outputs
 
@@ -131,6 +165,8 @@ they do not predict rankings, AI referrals or revenue.
 | `conclusion` | `success`, `failure` or `neutral`. |
 | `run-json` | Path of the `pickable.run/1` JSON on the runner (every finding with evidence). Upload it with `actions/upload-artifact` or commit it as a baseline. |
 | `report` | Path of the Markdown report on the runner. |
+| `verdict` | Deploy-check mode only: `regressed`, `warning`, `ok`, `baseline` or `unmeasured`; empty when the deploy was skipped. |
+| `deploy-check-id` | Deploy-check mode only: the Pickable check id. |
 
 ## Security
 
@@ -141,6 +177,8 @@ they do not predict rankings, AI referrals or revenue.
   the job summary is still written. API errors never change the gate's result.
 - Inputs reach the script through environment variables, never through the script text.
 - Report text from the checked site is escaped before it goes into Markdown (no links, mentions or HTML).
+- Deploy-check mode sends the key only in the `Authorization` header to `pickable-url`, plus the domain and the
+  deploy's environment, ref, commit SHA and URL. Pickable refuses domains your Workspace has not verified.
 
 ## Other CI systems (GitLab, Bitbucket, Jenkins, CircleCI, …)
 
@@ -181,7 +219,7 @@ python3 pickable.pyz diff --baseline .pickable/baseline.json --url https://stagi
 `gate.py` from this repository also runs outside GitHub (`python3 gate.py --url ... --baseline ...`): it prints
 the same Markdown report and skips the GitHub steps when their environment variables are missing.
 
-Copy-paste files: [`examples/github-preview.yml`](examples/github-preview.yml), [`examples/github-local-build.yml`](examples/github-local-build.yml), [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml).
+Copy-paste files: [`examples/github-preview.yml`](examples/github-preview.yml), [`examples/github-local-build.yml`](examples/github-local-build.yml), [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml), [`examples/github-deploy-check.yml`](examples/github-deploy-check.yml).
 
 ## Versions
 

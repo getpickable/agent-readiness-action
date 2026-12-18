@@ -90,6 +90,93 @@ jobs:
           echo "outcome=$OUTCOME exit-code=$EXIT (want $WANT_OUTCOME / $WANT_EXIT)"
           [ "$OUTCOME" = "$WANT_OUTCOME" ] && [ "$EXIT" = "$WANT_EXIT" ]
 
+  deploy-check:
+    # Deploy-check mode against a stand-in for Pickable's API on localhost: the request the action sends, how it
+    # waits, the job summary, the verdict output and which verdicts fail the step.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 'deploy check: regression fails the step'
+            scenario: regressed
+            domain: example.com
+            fail-on: blocking
+            event: tests/fixtures/deployment_status_production.json
+            expect-outcome: failure
+            expect-verdict: regressed
+          - name: 'deploy check: regression with fail-on never only reports'
+            scenario: regressed
+            domain: example.com
+            fail-on: never
+            event: tests/fixtures/deployment_status_production.json
+            expect-outcome: success
+            expect-verdict: regressed
+          - name: 'deploy check: no regression passes'
+            scenario: ok
+            domain: example.com
+            fail-on: blocking
+            event: tests/fixtures/deployment_status_production.json
+            expect-outcome: success
+            expect-verdict: ok
+          - name: 'deploy check: not re-measured is a warning, not a failure'
+            scenario: warning
+            domain: example.com
+            fail-on: blocking
+            event: tests/fixtures/deployment_status_production.json
+            expect-outcome: success
+            expect-verdict: warning
+          - name: 'deploy check: preview deployment is skipped'
+            scenario: regressed
+            domain: example.com
+            fail-on: blocking
+            event: tests/fixtures/deployment_status_preview.json
+            expect-outcome: success
+            expect-verdict: ''
+          - name: 'deploy check: refused site fails'
+            scenario: ok
+            domain: refused.example
+            fail-on: blocking
+            event: tests/fixtures/deployment_status_production.json
+            expect-outcome: failure
+            expect-verdict: ''
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the stand-in Pickable API
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          FAKE_PICKABLE_KEY: pk_selftest_not_a_secret_000000000000000000
+        run: |
+          (python3 tests/fake_pickable.py 8770 "$SCENARIO" > "$RUNNER_TEMP/fake-pickable.log" 2>&1 &)
+          for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8770/ && break; sleep 0.5; done
+      - name: Pickable deploy check
+        id: deploy
+        continue-on-error: true
+        uses: ./
+        env:
+          # A real deployment_status event needs a deployment made outside GITHUB_TOKEN; the payload is a fixture.
+          PICKABLE_DEPLOY_EVENT_PATH: ${{ matrix.event }}
+        with:
+          deploy-check-domain: ${{ matrix.domain }}
+          deploy-check-key: pk_selftest_not_a_secret_000000000000000000
+          deploy-check-timeout: '60'
+          pickable-url: http://localhost:8770
+          fail-on: ${{ matrix.fail-on }}
+      - name: Check the result
+        env:
+          OUTCOME: ${{ steps.deploy.outcome }}
+          VERDICT: ${{ steps.deploy.outputs.verdict }}
+          WANT_OUTCOME: ${{ matrix.expect-outcome }}
+          WANT_VERDICT: ${{ matrix.expect-verdict }}
+        run: |
+          echo "outcome=$OUTCOME verdict=$VERDICT (want $WANT_OUTCOME / $WANT_VERDICT)"
+          cat "$RUNNER_TEMP/fake-pickable.log"
+          [ "$OUTCOME" = "$WANT_OUTCOME" ] && [ "$VERDICT" = "$WANT_VERDICT" ]
+
   public-site:
     name: public site (pickable.yunusardaguney.com)
     runs-on: ubuntu-latest
