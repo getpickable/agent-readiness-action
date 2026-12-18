@@ -104,6 +104,7 @@ jobs:
         with:
           url: https://pickable.yunusardaguney.com
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          comment: 'false' # the sticky comment belongs to the "new failure" case; two writers would race
           check-run: 'true'
       - name: Show the result
         env:
