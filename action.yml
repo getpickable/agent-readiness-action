@@ -43,19 +43,19 @@ inputs:
     required: false
     default: ''
   deploy-check-key:
-    description: 'Deploy-check mode: Pickable workspace agent key (pk_...), from a repository secret.'
+    description: 'Deploy-check mode (not available yet): Pickable workspace agent key (pk_...), from a repository secret.'
     required: false
     default: ''
   deploy-check-environments:
-    description: 'Deploy-check mode: comma-separated deployment environments that start a check; other deployments are skipped.'
+    description: 'Deploy-check mode (not available yet): comma-separated deployment environments that start a check; other deployments are skipped.'
     required: false
     default: 'production,prod,live'
   deploy-check-timeout:
-    description: 'Deploy-check mode: seconds to wait for the result. A check still running then is a warning, not a failure.'
+    description: 'Deploy-check mode (not available yet): seconds to wait for the result. A check still running then is a warning, not a failure.'
     required: false
     default: '600'
   pickable-url:
-    description: 'Deploy-check mode: the Pickable server to call.'
+    description: 'Deploy-check mode (not available yet): the Pickable server to call.'
     required: false
     default: 'https://pickable.yunusardaguney.com'
 
@@ -73,10 +73,10 @@ outputs:
     description: 'Path of the Markdown report on the runner.'
     value: ${{ steps.gate.outputs.report }}
   verdict:
-    description: 'Deploy-check mode: regressed, warning, ok, baseline or unmeasured (empty when skipped).'
+    description: 'Deploy-check mode (not available yet): regressed, warning, ok, baseline or unmeasured (empty when skipped).'
     value: ${{ steps.deploy.outputs.verdict }}
   deploy-check-id:
-    description: 'Deploy-check mode: id of the check on the Pickable server.'
+    description: 'Deploy-check mode (not available yet): id of the check on the Pickable server.'
     value: ${{ steps.deploy.outputs.check-id }}
 
 runs:

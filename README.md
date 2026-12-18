@@ -97,6 +97,9 @@ Runs `initialize`, `tools/list`, tool schema and auth discovery checks (rules `P
 
 ## Deploy-check mode (after each deploy)
 
+> **Not available yet.** The Pickable API endpoint for this mode is not switched on in production. Until it is,
+> the step fails with `deploy_checks_disabled`. This note will be removed when the endpoint is live.
+
 Set `deploy-check-domain` to ask Pickable to re-check a site after each production deploy and compare the result
 with the previous check. This mode needs a Pickable Workspace agent key (`pk_...`) and a site that the Workspace
 tracks and has verified. It does not run the vendored CLI. Pickable fetches only that verified domain, and checks
