@@ -39,7 +39,7 @@ inputs:
     required: false
     default: 'false'
   deploy-check-domain:
-    description: 'Deploy-check mode (instead of url/mcp-url): a site your Pickable workspace tracks and has verified. After a successful deployment, Pickable re-runs its checks on that site, compares them with the previous run, and the step reports what regressed. Use on deployment_status events.'
+    description: 'Deploy-check mode (not available yet; instead of url/mcp-url): a site your Pickable workspace tracks and has verified. After a successful deployment, Pickable re-runs its checks on that site, compares them with the previous run, and the step reports what regressed. Use on deployment_status events.'
     required: false
     default: ''
   deploy-check-key:
