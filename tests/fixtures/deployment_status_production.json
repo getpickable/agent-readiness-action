@@ -1,0 +1,2 @@
+{"deployment_status": {"state": "success", "environment": "production", "environment_url": "https://production.example.com"},
+ "deployment": {"id": 42, "sha": "0123456789abcdef0123456789abcdef01234567", "ref": "main", "environment": "production"}}

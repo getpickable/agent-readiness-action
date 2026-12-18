@@ -1,0 +1,20 @@
+# Re-check your production site with Pickable after each successful deploy and fail on a regression.
+# Needs a Pickable Workspace agent key in the PICKABLE_DEPLOY_KEY secret and a verified site in that Workspace.
+name: Agent readiness after deploy
+
+on: deployment_status
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-check:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: getpickable/agent-readiness-action@v1
+        with:
+          deploy-check-domain: example.com
+          deploy-check-key: ${{ secrets.PICKABLE_DEPLOY_KEY }}
+          # deploy-check-environments: production
+          # fail-on: never   # report regressions without failing the job
