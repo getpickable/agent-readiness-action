@@ -7,7 +7,7 @@ agent-readiness:
       python3 - <<'PY'
       import urllib.request as u
       for name in ("pickable.pyz", "SHA256SUMS"):
-          req = u.Request("https://pickable.yunusardaguney.com/cli/" + name, headers={"User-Agent": "ci-pickable-gate"})
+          req = u.Request("https://pickable.dev/cli/" + name, headers={"User-Agent": "ci-pickable-gate"})
           open(name, "wb").write(u.urlopen(req).read())
       PY
     - grep ' pickable.pyz$' SHA256SUMS | sha256sum -c -

@@ -2,8 +2,8 @@
 
 Fail a pull request when it makes your site or MCP server harder for AI agents to discover, read and use.
 
-The action runs [Pickable](https://pickable.yunusardaguney.com)'s deterministic checks (31 rules for sites, plus
-live MCP checks) against a preview deployment or a server you start in the job. It writes a report to the job
+The action runs [Pickable](https://pickable.dev)'s deterministic site and live MCP checks
+against a preview deployment or a server you start in the job. It writes a report to the job
 summary, can post one sticky PR comment and a check run, and fails the step on a blocking finding. With a
 baseline, it fails only on findings that are **new**, so you can turn it on before everything is fixed.
 
@@ -63,7 +63,7 @@ and are reported `UNMEASURED` on localhost. Use `http://` for a local server; a 
 1. Record today's state once, locally or in a job:
 
    ```
-   curl -fsSLO https://pickable.yunusardaguney.com/cli/pickable.pyz
+   curl -fsSLO https://pickable.dev/cli/pickable.pyz
    python3 pickable.pyz test --url https://example.com --save-baseline   # writes .pickable/baseline.json
    ```
 
@@ -158,7 +158,7 @@ agent-readiness:
       python3 - <<'PY'
       import urllib.request as u
       for name in ("pickable.pyz", "SHA256SUMS"):
-          req = u.Request("https://pickable.yunusardaguney.com/cli/" + name, headers={"User-Agent": "ci-pickable-gate"})
+          req = u.Request("https://pickable.dev/cli/" + name, headers={"User-Agent": "ci-pickable-gate"})
           open(name, "wb").write(u.urlopen(req).read())
       PY
     - grep ' pickable.pyz$' SHA256SUMS | sha256sum -c -
@@ -173,7 +173,7 @@ agent-readiness:
 Any shell (the CLI is also on PyPI: `uvx pickable test --url ...` or `pipx run pickable test --url ...`):
 
 ```
-curl -fsSLO https://pickable.yunusardaguney.com/cli/pickable.pyz
+curl -fsSLO https://pickable.dev/cli/pickable.pyz
 python3 pickable.pyz test --url https://staging.example.com            # exit 0 / 1 / 2
 python3 pickable.pyz diff --baseline .pickable/baseline.json --url https://staging.example.com
 ```
