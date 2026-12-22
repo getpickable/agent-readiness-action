@@ -186,7 +186,7 @@ Copy-paste files: [`examples/github-preview.yml`](examples/github-preview.yml), 
 ## Versions
 
 `v1` follows the latest `v1.x.y` release. Pin a full commit SHA if you want a fixed CLI and rule set. The
-vendored CLI version is `pickable --version` inside `vendor/pickable.pyz` (today 0.1.1, rules `pickable-0.10`).
+vendored CLI version is `pickable --version` inside `vendor/pickable.pyz` (today 0.1.5, rules `pickable-0.13`).
 
 ## License
 
