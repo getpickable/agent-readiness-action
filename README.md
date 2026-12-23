@@ -7,6 +7,9 @@ against a preview deployment or a server you start in the job. It writes a repor
 summary, can post one sticky PR comment and a check run, and fails the step on a blocking finding. With a
 baseline, it fails only on findings that are **new**, so you can turn it on before everything is fixed.
 
+This is the **quick check**: fixed rules, and no AI agent runs. An **agent test**, where a real agent does a job in
+your product, is separate and not part of this action.
+
 No API key, no account, and nothing is sent to Pickable. The Pickable CLI is vendored in this repository
 (`vendor/pickable.pyz`) and its SHA-256 is checked before every run.
 
@@ -186,7 +189,7 @@ Copy-paste files: [`examples/github-preview.yml`](examples/github-preview.yml), 
 ## Versions
 
 `v1` follows the latest `v1.x.y` release. Pin a full commit SHA if you want a fixed CLI and rule set. The
-vendored CLI version is `pickable --version` inside `vendor/pickable.pyz` (today 0.1.5, rules `pickable-0.13`).
+vendored CLI version is `pickable --version` inside `vendor/pickable.pyz` (today 0.1.1, rules `pickable-0.10`).
 
 ## License
 
