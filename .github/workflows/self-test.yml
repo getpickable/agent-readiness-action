@@ -91,7 +91,7 @@ jobs:
           [ "$OUTCOME" = "$WANT_OUTCOME" ] && [ "$EXIT" = "$WANT_EXIT" ]
 
   public-site:
-    name: public site (pickable.yunusardaguney.com)
+    name: public site (pickable.dev)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -102,7 +102,7 @@ jobs:
         id: gate
         uses: ./
         with:
-          url: https://pickable.yunusardaguney.com
+          url: https://pickable.dev
           github-token: ${{ secrets.GITHUB_TOKEN }}
           comment: 'false' # the sticky comment belongs to the "new failure" case; two writers would race
           check-run: 'true'
